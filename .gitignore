@@ -1,0 +1,9 @@
+# Runtime logs may contain private filenames and paths
+Protokolle/
+*.log
+
+# Windows/editor files
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
