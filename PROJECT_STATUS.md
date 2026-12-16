@@ -48,11 +48,14 @@ FileHarbor/
 ├── assets/
 │   ├── FileHarbor-icon.svg
 │   ├── FileHarbor-icon.png
-│   └── FileHarbor.ico
+│   ├── FileHarbor.ico
+│   └── screenshots/
+│       └── main_window_public.png
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
+├── README.de.md
 ├── .gitignore
 └── setup-github.ps1
 ```

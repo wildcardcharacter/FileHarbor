@@ -1,101 +1,117 @@
-# FileHarbor
+<div align="center">
+  <img src="assets/FileHarbor-icon.png" width="132" alt="FileHarbor lighthouse and shield icon">
+  <h1>FileHarbor</h1>
+  <strong>Simple. Safe. Reliable.</strong><br>
+  A straightforward Windows backup utility for files and folders.
+  <p>
+    <img src="https://img.shields.io/badge/version-1.7-blue" alt="Version 1.7">
+    <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4?logo=windows11&logoColor=white" alt="Windows 11">
+    <img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white" alt="PowerShell 5.1">
+    <img src="https://img.shields.io/badge/backup-Robocopy-2E8B57" alt="Robocopy">
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  </p>
+  <p>Language: <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a></p>
+</div>
 
-**Simple. Safe. Reliable.**
+---
 
-FileHarbor is a lightweight Windows folder-backup utility built with Windows
-PowerShell, Windows Forms and Robocopy.
+## About
+
+FileHarbor is a lightweight backup application for Windows 11. It combines a
+Windows Forms interface with Robocopy to copy files and folders to local drives
+or network storage.
+
+Create your own named profiles, choose source and destination folders, and keep
+profile settings between launches. FileHarbor does not automatically delete
+files from the destination.
 
 ## Features
 
-- Ready-to-use Documents and Pictures profiles
-- Create, edit, and delete custom backup profiles
-- Per-user profile storage in `%APPDATA%\FileHarbor\profiles.json`
-- Editable source and destination paths
-- Folder browser for local and network/UNC paths
-- Desktop shortcut helper with a FileHarbor icon
-- Live list of newly copied and updated files
-- New files are highlighted in green; updated files in blue
-- Robocopy output and log files
-- Confirmation before stopping an active backup
-- No automatic deletion from the destination
+- Create, edit, and delete backup profiles.
+- Store profiles per Windows user in `%APPDATA%\FileHarbor\profiles.json`.
+- Start with Documents and Pictures profiles, then customize or replace them.
+- Choose folders through Windows folder dialogs, including UNC network paths.
+- Follow Robocopy output and file activity while a backup runs.
+- See new files in green and updated files in blue.
+- Open timestamped log files from the application.
+- Get a confirmation before closing while a backup is running.
+- Use a desktop shortcut with the FileHarbor icon.
 
-## Safety first
+## Screenshot
 
-FileHarbor does not use Robocopy `/MIR` or `/PURGE`. Files that exist only in
-the destination are not automatically deleted.
+<p align="center">
+  <img src="assets/screenshots/main_window_public.png" width="900" alt="FileHarbor 1.7 main window with example source and destination paths">
+</p>
 
-Robocopy exit codes 0-7 are treated as successful completion; codes 8 and
-higher indicate a copy error. Closing the application during an active run
-requires confirmation and stops that Robocopy process. Files already copied
-remain in the destination.
+The screenshot uses example paths; it does not contain a user's local folder
+name or network share.
 
-Always keep more than one backup copy of important data and verify backups.
+## Safety
+
+- FileHarbor never automatically deletes files from the destination.
+- Robocopy `/MIR` and `/PURGE` are not used.
+- Files that exist only in the destination are left in place.
+- Robocopy exit codes 0–7 mean success; codes 8 and higher mean an error.
+- A running backup must be confirmed before the application closes.
+
+Review the selected source and destination before starting a backup. Files with
+matching paths can be updated when the source contains newer or changed data.
 
 ## Requirements
 
-- Windows 10 or Windows 11
+- Windows 11
 - Windows PowerShell 5.1
-- Robocopy (included with Windows)
+- Robocopy, included with Windows
 
 No third-party PowerShell modules are required.
 
 ## Quick start
 
-1. Download or clone this repository.
+1. Download or clone the repository and extract it to a folder you can keep.
 2. Run `launcher/FileHarbor starten.bat`.
-3. Use **Neu** to create a profile, or **Bearbeiten** to set the paths for a
-   built-in profile.
-4. Run the backup from the application.
+3. Use **Neu** to create a profile, or **Bearbeiten** to configure Documents or
+   Pictures.
+4. Choose the source and destination folders, then start the backup.
 
-The built-in source folders are initialized from the current Windows user's
-standard Documents and Pictures folders. Profiles are stored per user under
-`%APPDATA%\FileHarbor\profiles.json`. If an existing profile file is invalid,
-FileHarbor reports the problem and asks before replacing it.
+Profiles are stored in the current user's roaming application data, separate
+from the program folder, so they remain available after application updates.
 
 To create a desktop shortcut with the FileHarbor icon, run
-`launcher/Verknüpfung erstellen.bat`. The shortcut is created for the current
-Windows user and resolves its target from the downloaded project folder. Run
-the helper again if you move the project folder.
+`launcher/Verknüpfung erstellen.bat`. It creates a shortcut for the current
+Windows user. Run the helper again if you move the FileHarbor folder.
 
 ## Logs
 
-Runtime logs are written to `src/Protokolle/`. This folder is excluded from Git
-because logs can contain personal filenames and paths.
+Logs are written to `src/Protokolle/`. They may contain file names and paths,
+so the log folder and log files are excluded from Git.
 
-## Project layout
+## Project structure
 
 ```text
 FileHarbor/
-├── src/
-│   └── FileHarbor.ps1
+├── src/FileHarbor.ps1
 ├── launcher/
-│   └── FileHarbor starten.bat
+│   ├── FileHarbor starten.bat
 │   ├── Verknüpfung erstellen.bat
 │   └── Verknüpfung erstellen.ps1
 ├── assets/
 │   ├── FileHarbor-icon.svg
 │   ├── FileHarbor-icon.png
-│   └── FileHarbor.ico
+│   ├── FileHarbor.ico
+│   └── screenshots/main_window_public.png
 ├── README.md
+├── README.de.md
 ├── PROJECT_STATUS.md
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── LICENSE
-├── .gitignore
 └── setup-github.ps1
 ```
 
 ## GitHub
 
-The private repository is `wildcardcharacter/FileHarbor`, using the `main`
-branch and SSH remote `git@github.com:wildcardcharacter/FileHarbor.git`.
-`setup-github.ps1` checks access to the existing private repository and can
-attach the SSH remote if it is missing. It does not create a repository,
-commit, or push changes.
-
-Review changes before committing or publishing. Never publish credentials,
-private information, personal data, or backup logs.
+The private repository is [wildcardcharacter/FileHarbor](https://github.com/wildcardcharacter/FileHarbor). The default branch is `main` and the configured remote uses SSH.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+FileHarbor is distributed under the MIT License. See [LICENSE](LICENSE).

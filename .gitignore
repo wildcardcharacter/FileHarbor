@@ -6,6 +6,8 @@ Protokolle/
 Thumbs.db
 Desktop.ini
 *.lnk
-assets/screenshots/
+# Keep local screenshots private; only the anonymized README image is tracked.
+assets/screenshots/*
+!assets/screenshots/main_window_public.png
 .vscode/
 .idea/
