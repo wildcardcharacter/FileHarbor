@@ -23,13 +23,14 @@
 
 ## Backup-Sicherheit
 
-- Niemals Dateien im Sicherungsziel automatisch löschen.
-- Kein Robocopy `/MIR` verwenden.
-- Kein Robocopy `/PURGE` verwenden.
+- FileHarbor darf niemals automatisch Dateien im Sicherungsziel löschen.
+- Robocopy `/MIR` darf nicht verwendet werden.
+- Robocopy `/PURGE` darf nicht verwendet werden.
+- Robocopy-Exitcodes 0 bis 7 gelten als erfolgreicher Abschluss.
+- Robocopy-Exitcodes ab 8 gelten als Fehler.
+- Private Informationen, Zugangsdaten und persönliche Daten dürfen nicht auf GitHub veröffentlicht werden.
 - Vorhandene Sicherungen schützen.
 - Netzwerkpfade (UNC) unterstützen.
-- Robocopy-Exitcodes 0 bis 7 als Erfolg behandeln.
-- Exitcodes ab 8 als Fehler behandeln.
 
 ## Geplante Funktionen
 
@@ -44,7 +45,6 @@
 - Lokale Änderungen haben Vorrang.
 - Vor jedem Commit Änderungen überprüfen.
 - Keine Veröffentlichung ohne ausdrückliche Zustimmung.
-- Keine Zugangsdaten oder privaten Informationen committen.
 - Keine Protokolle oder temporären Dateien veröffentlichen.
 
 ## Arbeitsablauf

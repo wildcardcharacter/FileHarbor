@@ -5,5 +5,7 @@ Protokolle/
 # Windows/editor files
 Thumbs.db
 Desktop.ini
+*.lnk
+assets/screenshots/
 .vscode/
 .idea/

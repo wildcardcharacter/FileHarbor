@@ -8,8 +8,11 @@ PowerShell, Windows Forms and Robocopy.
 ## Features
 
 - Ready-to-use Documents and Pictures profiles
+- Create, edit, and delete custom backup profiles
+- Per-user profile storage in `%APPDATA%\FileHarbor\profiles.json`
 - Editable source and destination paths
 - Folder browser for local and network/UNC paths
+- Desktop shortcut helper with a FileHarbor icon
 - Live list of newly copied and updated files
 - New files are highlighted in green; updated files in blue
 - Robocopy output and log files
@@ -39,19 +42,25 @@ No third-party PowerShell modules are required.
 ## Quick start
 
 1. Download or clone this repository.
-2. Open `src/FileHarbor.ps1` in a text editor.
-3. At the top of the script, edit the `$profiles` destination paths to match
-   your NAS or external drive.
-4. Run `launcher/FileHarbor starten.bat`.
+2. Run `launcher/FileHarbor starten.bat`.
+3. Use **Neu** to create a profile, or **Bearbeiten** to set the paths for a
+   built-in profile.
+4. Run the backup from the application.
 
-The source folders are initialized from the current Windows user's standard
-Documents and Pictures folders. Source and destination paths can also be
-changed in the GUI before a backup starts.
+The built-in source folders are initialized from the current Windows user's
+standard Documents and Pictures folders. Profiles are stored per user under
+`%APPDATA%\FileHarbor\profiles.json`. If an existing profile file is invalid,
+FileHarbor reports the problem and asks before replacing it.
+
+To create a desktop shortcut with the FileHarbor icon, run
+`launcher/Verknüpfung erstellen.bat`. The shortcut is created for the current
+Windows user and resolves its target from the downloaded project folder. Run
+the helper again if you move the project folder.
 
 ## Logs
 
-Runtime logs are written to `Protokolle/` in the project folder. This folder is
-excluded from Git because logs can contain personal filenames and paths.
+Runtime logs are written to `src/Protokolle/`. This folder is excluded from Git
+because logs can contain personal filenames and paths.
 
 ## Project layout
 
@@ -61,9 +70,15 @@ FileHarbor/
 │   └── FileHarbor.ps1
 ├── launcher/
 │   └── FileHarbor starten.bat
-├── docs/
-├── Protokolle/                 # generated locally, not committed
+│   ├── Verknüpfung erstellen.bat
+│   └── Verknüpfung erstellen.ps1
+├── assets/
+│   ├── FileHarbor-icon.svg
+│   ├── FileHarbor-icon.png
+│   └── FileHarbor.ico
 ├── README.md
+├── PROJECT_STATUS.md
+├── AGENTS.md
 ├── CHANGELOG.md
 ├── LICENSE
 ├── .gitignore
@@ -72,13 +87,14 @@ FileHarbor/
 
 ## GitHub
 
-To initialize the local Git repository and publish it to the authenticated
-GitHub account, run `setup-github.ps1` from this folder. The script checks
-Git, GitHub CLI authentication, initializes the `main` branch, creates a
-public repository named `FileHarbor`, and pushes the first commit.
+The private repository is `wildcardcharacter/FileHarbor`, using the `main`
+branch and SSH remote `git@github.com:wildcardcharacter/FileHarbor.git`.
+`setup-github.ps1` checks access to the existing private repository and can
+attach the SSH remote if it is missing. It does not create a repository,
+commit, or push changes.
 
-Review the files before publishing. Do not commit credentials, private paths,
-NAS addresses, or backup logs.
+Review changes before committing or publishing. Never publish credentials,
+private information, personal data, or backup logs.
 
 ## License
 

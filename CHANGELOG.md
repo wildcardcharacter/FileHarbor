@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7 - Custom profiles and app icon
+
+- Added per-user backup profiles stored in `%APPDATA%\FileHarbor\profiles.json`.
+- Added profile creation, editing, deletion, and startup loading.
+- Added a FileHarbor lighthouse and shield icon to the application.
+- Added a helper to create a desktop shortcut with the FileHarbor icon.
+- Generalized the application subtitle and minimized the PowerShell console on startup.
+- Added the version number to the application title bar.
+- Fixed profile loading and rollback compatibility with Windows PowerShell 5.1.
+
 ## 1.6 - Live file activity
 
 - Added a live list for newly copied and updated files.
