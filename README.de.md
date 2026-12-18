@@ -117,6 +117,26 @@ FileHarbor/
 
 Das private Repository ist [wildcardcharacter/FileHarbor](https://github.com/wildcardcharacter/FileHarbor). Der Hauptbranch heißt `main`; der konfigurierte Remote nutzt SSH.
 
-## Lizenz
+## 📄 Lizenz
 
-FileHarbor wird unter der MIT-Lizenz veröffentlicht. Siehe [LICENSE](LICENSE).
+FileHarbor wird unter der **MIT-Lizenz** veröffentlicht.
+
+Den vollständigen Lizenztext findest du in [`LICENSE`](https://github.com/wildcardcharacter/FileHarbor/blob/main/LICENSE).
+
+---
+
+## 🔗 Links
+
+- 🌐 **Website:** [https://wildcardcharacter.github.io](https://wildcardcharacter.github.io)
+- 💻 **GitHub:** [https://github.com/wildcardcharacter/FileHarbor](https://github.com/wildcardcharacter/FileHarbor)
+- ☕ **Support:** [https://buymeacoffee.com/wildcardcharacter](https://buymeacoffee.com/wildcardcharacter)
+
+---
+
+### ⚓ FileHarbor
+
+**Simple. Safe. Reliable.**
+
+Mit ❤️ und PowerShell für Windows 11 entwickelt 🪟
+
+© 2026 Markus
