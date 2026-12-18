@@ -9,6 +9,8 @@
 - Generalized the application subtitle and minimized the PowerShell console on startup.
 - Added the version number to the application title bar.
 - Fixed profile loading and rollback compatibility with Windows PowerShell 5.1.
+- Kept backup completion and error dialogs in front of the main window.
+- Read Robocopy output asynchronously so the window remains responsive during backups.
 - Added English and German README files with a privacy-safe application screenshot.
 
 ## 1.6 - Live file activity

@@ -34,6 +34,8 @@ Die Übergabe nennt `wildcardcharacter/FileHarbor` als privates GitHub-Repositor
 - Der Untertitel beschreibt allgemein Datei- und Ordnersicherungen auf lokalen Laufwerken oder Netzwerkspeichern.
 - Der Batch-Starter öffnet das PowerShell-Terminal minimiert.
 - Die Version wird in der Titelleiste angezeigt.
+- Abschluss- und Fehlerdialoge sind dem Hauptfenster zugeordnet, damit sie bei minimierter Konsole sichtbar bleiben.
+- Robocopy-Ausgabe wird asynchron eingelesen; die Oberfläche und Dateiliste bleiben während der Sicherung bedienbar.
 
 ## Programmstruktur
 

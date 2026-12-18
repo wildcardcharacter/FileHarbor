@@ -6,6 +6,39 @@
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
+if (-not ("FileHarbor.OutputBuffer" -as [type])) {
+    Add-Type -TypeDefinition @'
+using System.Collections.Concurrent;
+using System.Diagnostics;
+
+namespace FileHarbor {
+    public sealed class OutputBuffer {
+        private readonly ConcurrentQueue<string> lines = new ConcurrentQueue<string>();
+        private volatile bool complete;
+
+        public bool IsComplete { get { return complete; } }
+        public bool IsEmpty { get { return lines.IsEmpty; } }
+
+        public void Attach(Process process) {
+            process.OutputDataReceived += OnOutputDataReceived;
+        }
+
+        public void Detach(Process process) {
+            process.OutputDataReceived -= OnOutputDataReceived;
+        }
+
+        public bool TryDequeue(out string line) {
+            return lines.TryDequeue(out line);
+        }
+
+        private void OnOutputDataReceived(object sender, DataReceivedEventArgs args) {
+            if (args.Data == null) complete = true;
+            else lines.Enqueue(args.Data);
+        }
+    }
+}
+'@
+}
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 # Default source folders are resolved for the current Windows user.
@@ -574,6 +607,7 @@ $openLogsButton.Add_Click({ Start-Process explorer.exe -ArgumentList "`"$logDir`
 # Prozessstatus wird durch einen WinForms-Timer im GUI-Thread abgefragt.
 # So vermeidet diese Version das Runspace-Problem aus Version 1.2.
 $script:backupProcess = $null
+$script:outputBuffer = $null
 $script:currentLogFile = $null
 $script:currentProfile = $null
 $script:copiedCount = 0
@@ -638,12 +672,10 @@ function Finish-Backup([int]$exitCode) {
     $progress.Style = "Blocks"
 
     if ($null -ne $script:backupProcess) {
-        try {
-            while ($script:backupProcess.StandardOutput.Peek() -ge 0) {
-                $line = $script:backupProcess.StandardOutput.ReadLine()
-                if ($line) { $logBox.AppendText($line + [Environment]::NewLine); Add-RobocopyFileEvent $line }
-            }
-        } catch {}
+        if ($script:outputBuffer) {
+            try { $script:outputBuffer.Detach($script:backupProcess) } catch {}
+            $script:outputBuffer = $null
+        }
         $script:backupProcess.Dispose()
         $script:backupProcess = $null
     }
@@ -653,15 +685,21 @@ function Finish-Backup([int]$exitCode) {
         $statusLabel.Text = "Abgeschlossen. Robocopy-Code: $exitCode"
         $logBox.AppendText("`r`nSicherung erfolgreich abgeschlossen. Robocopy-Code: $exitCode`r`n")
         [void][System.Windows.Forms.MessageBox]::Show(
+            $form,
             "Die Sicherung '$($script:currentProfile)' wurde abgeschlossen.`r`nRobocopy-Code: $exitCode`r`n`r`nProtokoll:`r`n$($script:currentLogFile)",
-            "Sicherung abgeschlossen","OK","Information")
+            "Sicherung abgeschlossen",
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Information)
     } else {
         $progress.Value = 0
         $statusLabel.Text = "Fehler! Robocopy-Code: $exitCode"
         $logBox.AppendText("`r`nFEHLER! Robocopy-Code: $exitCode`r`n")
         [void][System.Windows.Forms.MessageBox]::Show(
+            $form,
             "Bei der Sicherung ist ein Fehler aufgetreten.`r`nRobocopy-Code: $exitCode`r`n`r`nProtokoll:`r`n$($script:currentLogFile)",
-            "Backup-Fehler","OK","Warning")
+            "Backup-Fehler",
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Warning)
     }
 }
 
@@ -671,24 +709,20 @@ $uiTimer.Add_Tick({
         return
     }
 
-    try {
-        while ($script:backupProcess.StandardOutput.Peek() -ge 0) {
-            $line = $script:backupProcess.StandardOutput.ReadLine()
-            if ($line) {
-                $logBox.AppendText($line + [Environment]::NewLine)
-                Add-RobocopyFileEvent $line
-                $logBox.SelectionStart = $logBox.TextLength
-                $logBox.ScrollToCaret()
-            }
+    $line = $null
+    $linesProcessed = 0
+    while ($linesProcessed -lt 250 -and $script:outputBuffer.TryDequeue([ref]$line)) {
+        if ($line) {
+            $logBox.AppendText($line + [Environment]::NewLine)
+            Add-RobocopyFileEvent $line
+            $logBox.SelectionStart = $logBox.TextLength
+            $logBox.ScrollToCaret()
         }
-        if ($script:backupProcess.HasExited) {
-            Finish-Backup $script:backupProcess.ExitCode
-        }
-    } catch {
-        $logBox.AppendText("Fehler beim Lesen der Robocopy-Ausgabe: $($_.Exception.Message)`r`n")
-        if ($script:backupProcess -and $script:backupProcess.HasExited) {
-            Finish-Backup $script:backupProcess.ExitCode
-        }
+        $linesProcessed++
+    }
+
+    if ($script:backupProcess.HasExited -and $script:outputBuffer.IsComplete -and $script:outputBuffer.IsEmpty) {
+        Finish-Backup $script:backupProcess.ExitCode
     }
 })
 
@@ -773,7 +807,10 @@ $startButton.Add_Click({
     try {
         $script:backupProcess = New-Object System.Diagnostics.Process
         $script:backupProcess.StartInfo = $psi
+        $script:outputBuffer = New-Object FileHarbor.OutputBuffer
+        $script:outputBuffer.Attach($script:backupProcess)
         [void]$script:backupProcess.Start()
+        $script:backupProcess.BeginOutputReadLine()
         $uiTimer.Start()
     } catch {
         if ($script:backupProcess) {
